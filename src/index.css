@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+/*
+ * 테마 토큰. 창 자체는 투명하고, 위젯 판(.glass)의 배경만 --alpha(설정의 불투명도) 만큼 칠한다.
+ * 그래서 글자는 또렷하고 배경만 비친다. 겹치는 면(hover, 선)은 글자색에 알파를 준 값이라
+ * 어떤 불투명도에서도 어울린다.
+ */
+:root,
+[data-theme="light"] {
+  --panel-rgb: 250, 250, 252;
+  --fg-rgb: 29, 29, 34;
+  --fg: #1d1d22;
+  --fg-2: #5b5b68;
+  --fg-3: #9898a5;
+  --accent: #6d4aff;
+  --bad: #d63a3a;
+  --warn: #b86e00;
+  --ok: #148a4c;
+  --shadow: 0 10px 32px rgba(20, 20, 40, 0.22);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --panel-rgb: 27, 27, 31;
+  --fg-rgb: 236, 236, 241;
+  --fg: #ececf1;
+  --fg-2: #a6a6b2;
+  --fg-3: #6e6e7a;
+  --accent: #8f7aff;
+  --bad: #ff6b6b;
+  --warn: #f2a93b;
+  --ok: #42c97f;
+  --shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+[data-theme="midnight"] {
+  --panel-rgb: 30, 26, 47;
+  --fg-rgb: 233, 230, 255;
+  --fg: #e9e6ff;
+  --fg-2: #aca4da;
+  --fg-3: #716a98;
+  --accent: #a98cff;
+  --bad: #ff7a90;
+  --warn: #ffbf5c;
+  --ok: #5fe0a2;
+  --shadow: 0 10px 32px rgba(5, 0, 20, 0.5);
+  color-scheme: dark;
+}
+[data-theme="aurora"] {
+  --panel-rgb: 44, 50, 62;
+  --fg-rgb: 236, 239, 244;
+  --fg: #eceff4;
+  --fg-2: #b6bfcf;
+  --fg-3: #7a8496;
+  --accent: #88c0d0;
+  --bad: #e2808a;
+  --warn: #ebcb8b;
+  --ok: #a3be8c;
+  --shadow: 0 10px 32px rgba(10, 14, 22, 0.45);
+  color-scheme: dark;
+}
+[data-theme="paper"] {
+  --panel-rgb: 248, 242, 228;
+  --fg-rgb: 59, 50, 39;
+  --fg: #3b3227;
+  --fg-2: #6e614f;
+  --fg-3: #a29680;
+  --accent: #b5651d;
+  --bad: #b8322a;
+  --warn: #9a6300;
+  --ok: #3f7d32;
+  --shadow: 0 10px 30px rgba(60, 40, 10, 0.22);
+  color-scheme: light;
+}
+[data-theme="forest"] {
+  --panel-rgb: 22, 35, 29;
+  --fg-rgb: 226, 241, 232;
+  --fg: #e2f1e8;
+  --fg-2: #a2c3ae;
+  --fg-3: #6a8b76;
+  --accent: #5fd38d;
+  --bad: #ff8577;
+  --warn: #f3c25b;
+  --ok: #7be0a4;
+  --shadow: 0 10px 32px rgba(0, 10, 5, 0.5);
+  color-scheme: dark;
+}
+
+:root {
+  --alpha: 0.88;
+  --hover: rgba(var(--fg-rgb), 0.07);
+  --active: rgba(var(--fg-rgb), 0.12);
+  --line: rgba(var(--fg-rgb), 0.11);
+  --line-strong: rgba(var(--fg-rgb), 0.2);
+  --sunken: rgba(var(--fg-rgb), 0.05);
+  --popover: rgb(var(--panel-rgb));
+}
+
+@theme inline {
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-accent: var(--accent);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --color-ok: var(--ok);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-sunken: var(--sunken);
+  --color-popover: var(--popover);
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+}
+
+@layer base {
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+input[type="date"],
+input[type="time"] {
+  color-scheme: inherit;
+}
+
+}
+
+@layer components {
+.glass {
+  background: rgba(var(--panel-rgb), var(--alpha));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+/* 많이 비칠 때 글자가 배경에 묻히지 않게 */
+.glass.see-through {
+  text-shadow: 0 0 6px rgba(var(--panel-rgb), 0.9), 0 0 2px rgba(var(--panel-rgb), 0.9);
+}
+
+.scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.field {
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.35rem 0.55rem;
+  outline: none;
+  min-width: 0;
+}
+.field:focus {
+  border-color: var(--accent);
+}
+
+}
+
+@keyframes pulse-ring {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+  50% {
+    box-shadow: inset 0 0 0 1.5px var(--warn);
+  }
+}
+.alerting {
+  animation: pulse-ring 1.2s ease-in-out 6;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade-in {
+  animation: fade-in 0.16s ease-out;
+}
+
+.strike {
+  text-decoration: line-through;
+  text-decoration-color: var(--fg-3);
+}

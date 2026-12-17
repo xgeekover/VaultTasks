@@ -1,0 +1,81 @@
+# Release 를 공개하면 Windows·macOS 설치 파일을 빌드해 그 Release 에 붙입니다.
+# Linux 설치 파일(deb/rpm/AppImage)은 Release 를 만들 때 직접 올립니다.
+# 이미 공개한 Release 에 다시 붙이려면 Actions 탭에서 이 워크플로를 태그 이름으로 직접 실행하세요.
+name: release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "설치 파일을 붙일 Release 의 태그 (예: v1.0.0)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+            rust_target: x86_64-pc-windows-msvc
+            args: ""
+          - name: macos-arm64
+            os: macos-latest
+            rust_target: aarch64-apple-darwin
+            args: "--target aarch64-apple-darwin"
+          - name: macos-x64
+            os: macos-latest
+            rust_target: x86_64-apple-darwin
+            args: "--target x86_64-apple-darwin"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.rust_target }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # 오픈소스 고지(scripts/gen-licenses.mjs)는 로컬 cargo 캐시에서 라이선스 문서를 읽습니다.
+      - name: Fetch crates
+        run: cargo fetch --locked
+
+      # 할 일 읽기·쓰기 엔진 단위 테스트를 이 OS 에서 실행합니다 (줄바꿈·경로 차이 확인).
+      - name: Test engine
+        run: cargo test -p vaulttasks-core --locked
+
+      - name: Build and upload
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.event.release.tag_name || inputs.tag }}
+          releaseId: ${{ github.event.release.id }}
+          releaseDraft: false
+          args: ${{ matrix.args }}

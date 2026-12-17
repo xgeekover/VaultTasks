@@ -1,0 +1,24 @@
+[package]
+name = "vaulttasks-core"
+description = "Obsidian 할 일(Tasks/Dataview 형식) 파서, 볼트 스캔, 안전한 쓰기, 마감 알림 계산"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "vaulttasks_core"
+
+[[bin]]
+name = "vaulttasks-cli"
+path = "src/bin/vaulttasks-cli.rs"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+walkdir = "2"
+
+[dev-dependencies]
+tempfile = "3"
